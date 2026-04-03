@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درع | مكافحة الابتزاز الإلكتروني</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0a0f1e;
+    --secondary: #0d1b3e;
+    --accent: #00c6ff;
+    --accent2: #e63946;
+    --accent3: #f4c430;
+    --surface: #111827;
+    --surface2: #1a2540;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --text: #e8edf8;
+    --text-muted: #8894b0;
+    --glow: 0 0 40px rgba(0,198,255,0.15);
+    --glow-red: 0 0 40px rgba(230,57,70,0.2);
+    --font-main: 'Cairo', 'Tajawal', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font-main); background: var(--primary); color: var(--text); overflow-x: hidden; line-height: 1.7; }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--primary); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* ===== AUTH SCREEN ===== */
+  #authScreen {
+    position: fixed; inset: 0; z-index: 99999;
+    background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(0,198,255,0.07) 0%, var(--primary) 60%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+
+  .auth-box {
+    background: var(--surface);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 48px 40px;
+    width: 100%; max-width: 420px;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    animation: fadeInUp 0.6s ease;
+  }
+
+  .auth-logo { font-size: 56px; margin-bottom: 12px; }
+
+  .auth-title {
+    font-size: 28px; font-weight: 900; margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .auth-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 32px; }
+
+  .auth-tabs {
+    display: flex; gap: 0; margin-bottom: 28px;
+    background: rgba(255,255,255,0.03); border-radius: 10px; padding: 4px;
+    border: 1px solid var(--glass-border);
+  }
+
+  .auth-tab {
+    flex: 1; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 700;
+    cursor: pointer; border: none; background: transparent; color: var(--text-muted);
+    font-family: var(--font-main); transition: all 0.3s;
+  }
+
+  .auth-tab.active { background: var(--accent); color: var(--primary); }
+
+  .auth-form { display: none; }
+  .auth-form.active { display: block; }
+
+  .auth-input {
+    width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+    border-radius: 10px; padding: 13px 16px; color: var(--text); font-size: 14px;
+    font-family: var(--font-main); transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none; margin-bottom: 14px; text-align: right;
+  }
+
+  .auth-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,198,255,0.1); }
+
+  .auth-btn {
+    width: 100%; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 15px;
+    border: none; cursor: pointer; font-family: var(--font-main); transition: all 0.3s;
+    margin-top: 4px;
+  }
+
+  .auth-btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0066ff); color: white;
+    box-shadow: 0 4px 20px rgba(0,198,255,0.3);
+  }
+
+  .auth-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,198,255,0.4); }
+
+  .auth-error {
+    background: rgba(230,57,70,0.12); border: 1px solid rgba(230,57,70,0.3);
+    border-radius: 8px; padding: 10px 14px; font-size: 13px; color: var(--accent2);
+    margin-bottom: 14px; display: none;
+  }
+
+  .auth-error.show { display: block; }
+
+  .auth-guest-btn {
+    margin-top: 16px; background: transparent; border: 1px solid var(--glass-border);
+    border-radius: 10px; padding: 11px; width: 100%; color: var(--text-muted);
+    font-family: var(--font-main); font-size: 13px; cursor: pointer; transition: all 0.3s;
+  }
+
+  .auth-guest-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== ADMIN BAR ===== */
+  #adminBar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 9990;
+    background: linear-gradient(135deg, #0a1628, #1a2540);
+    border-bottom: 2px solid var(--accent);
+    padding: 8px 5%; display: none;
+    align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 700;
+  }
+
+  #adminBar.visible { display: flex; }
+
+  .admin-bar-left { display: flex; align-items: center; gap: 12px; }
+  .admin-badge {
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    color: var(--primary); padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 900;
+  }
+
+  .admin-bar-right { display: flex; align-items: center; gap: 10px; }
+
+  .admin-bar-btn {
+    background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border);
+    border-radius: 7px; padding: 5px 14px; color: var(--text); font-family: var(--font-main);
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+
+  .admin-bar-btn:hover { background: rgba(0,198,255,0.15); border-color: var(--accent); color: var(--accent); }
+
+  .admin-bar-btn.danger:hover { background: rgba(230,57,70,0.15); border-color: var(--accent2); color: var(--accent2); }
+
+  /* ===== NAVBAR ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 0 5%; height: 70px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,15,30,0.85); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border); transition: all 0.3s ease;
+  }
+
+  nav.with-admin { top: 41px; }
+  nav.scrolled { height: 60px; background: rgba(10,15,30,0.97); box-shadow: 0 4px 30px rgba(0,0,0,0.5); }
+
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; box-shadow: 0 0 20px rgba(0,198,255,0.3);
+    position: relative; overflow: hidden;
+  }
+
+  .logo-icon::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+    animation: shine 3s infinite;
+  }
+
+  @keyframes shine { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+  .logo-text { font-size: 22px; font-weight: 900; color: white; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--accent); }
+
+  .nav-links { display: flex; align-items: center; gap: 30px; list-style: none; }
+
+  .nav-links a {
+    color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 600;
+    transition: color 0.3s; position: relative; padding-bottom: 3px;
+  }
+
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; right: 0;
+    width: 0; height: 2px; background: var(--accent); transition: width 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: linear-gradient(135deg, var(--accent2), #c1121f);
+    color: white !important; padding: 8px 20px; border-radius: 8px;
+    font-weight: 700 !important; animation: pulse-red 2s infinite; text-decoration: none; font-size: 14px;
+  }
+
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(230,57,70,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(230,57,70,0); }
+  }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 5px; }
+  .hamburger span { width: 25px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    position: relative; padding: 100px 5% 60px; overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,198,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(230,57,70,0.06) 0%, transparent 50%),
+      linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(0,198,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,198,255,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+  }
+
+  .hero-particles { position: absolute; inset: 0; pointer-events: none; }
+
+  .particle {
+    position: absolute; width: 4px; height: 4px;
+    background: var(--accent); border-radius: 50%; opacity: 0;
+    animation: float-particle var(--dur, 8s) var(--delay, 0s) infinite;
+  }
+
+  @keyframes float-particle {
+    0% { opacity: 0; transform: translateY(100vh) scale(0); }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-20px) scale(1.5); }
+  }
+
+  .hero-content { position: relative; z-index: 1; text-align: center; max-width: 800px; animation: fadeInUp 1s ease forwards; }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,198,255,0.1); border: 1px solid rgba(0,198,255,0.3);
+    color: var(--accent); padding: 6px 16px; border-radius: 50px;
+    font-size: 13px; font-weight: 600; margin-bottom: 24px; animation: fadeInUp 1s 0.2s both;
+  }
+
+  .hero-badge::before { content: ''; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: blink 1.5s infinite; }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .hero-title { font-size: clamp(38px, 7vw, 72px); font-weight: 900; line-height: 1.15; margin-bottom: 20px; animation: fadeInUp 1s 0.3s both; }
+
+  .hero-title .highlight {
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .hero-title .highlight-red {
+    background: linear-gradient(135deg, var(--accent2), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .hero-subtitle { font-size: 18px; color: var(--text-muted); max-width: 600px; margin: 0 auto 40px; animation: fadeInUp 1s 0.4s both; font-weight: 400; }
+
+  .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; animation: fadeInUp 1s 0.5s both; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), #c1121f); color: white;
+    padding: 14px 32px; border-radius: 10px; font-weight: 700; font-size: 16px;
+    text-decoration: none; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s;
+    font-family: var(--font-main); box-shadow: 0 4px 20px rgba(230,57,70,0.3);
+  }
+
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(230,57,70,0.5); }
+
+  .btn-secondary {
+    background: var(--glass); color: var(--text); padding: 14px 32px; border-radius: 10px;
+    font-weight: 600; font-size: 16px; text-decoration: none; border: 1px solid var(--glass-border);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s;
+    font-family: var(--font-main); backdrop-filter: blur(10px);
+  }
+
+  .btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: var(--accent); color: var(--accent); transform: translateY(-3px); }
+
+  .hero-stats { display: flex; gap: 40px; justify-content: center; margin-top: 60px; flex-wrap: wrap; animation: fadeInUp 1s 0.6s both; }
+
+  .stat-item {
+    text-align: center; padding: 20px 30px; background: var(--glass);
+    border: 1px solid var(--glass-border); border-radius: 16px; backdrop-filter: blur(10px);
+    min-width: 130px; transition: all 0.3s;
+  }
+
+  .stat-item:hover { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-5px); }
+  .stat-num { font-size: 32px; font-weight: 900; color: var(--accent); display: block; }
+  .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+
+  /* ===== SECTIONS GENERAL ===== */
+  section { padding: 100px 5%; position: relative; }
+
+  .section-header { text-align: center; margin-bottom: 60px; }
+
+  .section-tag {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent); background: rgba(0,198,255,0.1);
+    border: 1px solid rgba(0,198,255,0.2); padding: 4px 14px; border-radius: 50px; margin-bottom: 16px;
+  }
+
+  .section-title { font-size: clamp(26px, 4vw, 44px); font-weight: 900; line-height: 1.2; margin-bottom: 16px; }
+  .section-desc { color: var(--text-muted); font-size: 16px; max-width: 600px; margin: 0 auto; }
+
+  /* ===== ADMIN PANEL ===== */
+  #adminPanel {
+    display: none; background: linear-gradient(180deg, #050a14, #0a1628);
+    border-bottom: 2px solid rgba(0,198,255,0.2); padding: 100px 5% 60px;
+  }
+
+  #adminPanel.visible { display: block; }
+
+  .admin-panel-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; max-width: 1200px; margin: 0 auto 40px; }
+
+  .admin-stat-card {
+    background: var(--surface); border: 1px solid var(--glass-border);
+    border-radius: 16px; padding: 24px; text-align: center; transition: all 0.3s;
+  }
+
+  .admin-stat-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .admin-stat-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+  .admin-stat-num { font-size: 28px; font-weight: 900; color: var(--accent); display: block; }
+  .admin-stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .admin-tickets-section { max-width: 1200px; margin: 0 auto; }
+
+  .admin-tickets-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; padding: 0 4px;
+  }
+
+  .admin-tickets-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+  .admin-ticket-table {
+    background: var(--surface); border: 1px solid var(--glass-border);
+    border-radius: 16px; overflow: hidden;
+  }
+
+  .admin-table-header {
+    display: grid; grid-template-columns: 1fr 2fr 1fr 1fr 1fr 1fr;
+    padding: 14px 20px; background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--glass-border); font-size: 12px; font-weight: 700; color: var(--text-muted);
+  }
+
+  .admin-table-row {
+    display: grid; grid-template-columns: 1fr 2fr 1fr 1fr 1fr 1fr;
+    padding: 14px 20px; border-bottom: 1px solid var(--glass-border);
+    font-size: 13px; align-items: center; transition: background 0.2s;
+  }
+
+  .admin-table-row:last-child { border-bottom: none; }
+  .admin-table-row:hover { background: rgba(255,255,255,0.03); }
+
+  .admin-action-btn {
+    padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    border: none; cursor: pointer; font-family: var(--font-main); transition: all 0.2s; margin-left: 4px;
+  }
+
+  .btn-view { background: rgba(0,198,255,0.15); color: var(--accent); }
+  .btn-view:hover { background: rgba(0,198,255,0.3); }
+  .btn-delete { background: rgba(230,57,70,0.15); color: var(--accent2); }
+  .btn-delete:hover { background: rgba(230,57,70,0.3); }
+  .btn-resolve { background: rgba(100,200,100,0.15); color: #6acc6a; }
+  .btn-resolve:hover { background: rgba(100,200,100,0.3); }
+
+  /* ===== EDIT MODAL ===== */
+  .edit-section {
+    max-width: 1200px; margin: 30px auto 0;
+    background: var(--surface); border: 1px solid rgba(0,198,255,0.2);
+    border-radius: 20px; overflow: hidden;
+  }
+
+  .edit-section-header {
+    padding: 18px 24px; background: rgba(0,198,255,0.05);
+    border-bottom: 1px solid var(--glass-border);
+    display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800;
+  }
+
+  .edit-section-body { padding: 24px; }
+
+  .edit-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 16px; }
+
+  .edit-input {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+    border-radius: 10px; padding: 10px 14px; color: var(--text);
+    font-size: 13px; font-family: var(--font-main); transition: border-color 0.3s; outline: none; width: 100%;
+  }
+
+  .edit-input:focus { border-color: var(--accent); }
+
+  .edit-save-btn {
+    background: linear-gradient(135deg, var(--accent), #0066ff); color: white;
+    padding: 10px 24px; border-radius: 8px; font-weight: 700; font-size: 13px;
+    border: none; cursor: pointer; font-family: var(--font-main); transition: all 0.3s;
+  }
+
+  .edit-save-btn:hover { transform: scale(1.03); }
+
+  /* ===== TICKETS SYSTEM ===== */
+  #tickets { background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%); }
+
+  .tickets-container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 1200px; margin: 0 auto; }
+
+  .ticket-panel { background: var(--surface); border: 1px solid var(--glass-border); border-radius: 20px; overflow: hidden; }
+
+  .panel-header {
+    padding: 20px 28px; border-bottom: 1px solid var(--glass-border);
+    display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.02);
+  }
+
+  .panel-header-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .panel-title { font-size: 16px; font-weight: 700; }
+  .panel-body { padding: 24px 28px; }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 7px; }
+
+  .form-control {
+    width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+    border-radius: 10px; padding: 11px 14px; color: var(--text); font-size: 14px;
+    font-family: var(--font-main); transition: border-color 0.3s, box-shadow 0.3s; outline: none; resize: none;
+  }
+
+  .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,198,255,0.1); }
+  select.form-control option { background: var(--surface); }
+
+  .priority-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .priority-badge {
+    padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; border: 1px solid transparent; transition: all 0.2s;
+  }
+
+  .priority-badge.urgent { background: rgba(230,57,70,0.15); color: var(--accent2); border-color: rgba(230,57,70,0.3); }
+  .priority-badge.high { background: rgba(244,196,48,0.15); color: var(--accent3); border-color: rgba(244,196,48,0.3); }
+  .priority-badge.medium { background: rgba(0,198,255,0.1); color: var(--accent); border-color: rgba(0,198,255,0.3); }
+  .priority-badge.low { background: rgba(100,200,100,0.1); color: #6acc6a; border-color: rgba(100,200,100,0.3); }
+  .priority-badge.active { opacity: 1; transform: scale(1.05); }
+  .priority-badge:not(.active) { opacity: 0.5; }
+
+  .file-upload { border: 2px dashed var(--glass-border); border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; }
+  .file-upload:hover { border-color: var(--accent); background: rgba(0,198,255,0.04); }
+  .file-upload-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+  .file-upload-text { font-size: 13px; color: var(--text-muted); }
+
+  .btn-submit {
+    width: 100%; background: linear-gradient(135deg, var(--accent2), #c1121f); color: white;
+    padding: 14px; border-radius: 10px; font-weight: 700; font-size: 15px; border: none;
+    cursor: pointer; font-family: var(--font-main); display: flex; align-items: center;
+    justify-content: center; gap: 8px; transition: all 0.3s; margin-top: 8px;
+  }
+
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(230,57,70,0.4); }
+
+  .ticket-list { display: flex; flex-direction: column; gap: 12px; max-height: 500px; overflow-y: auto; padding-left: 4px; }
+
+  .ticket-item {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+
+  .ticket-item::before {
+    content: ''; position: absolute; right: 0; top: 0; bottom: 0;
+    width: 4px; border-radius: 0 12px 12px 0;
+  }
+
+  .ticket-item.urgent::before { background: var(--accent2); }
+  .ticket-item.high::before { background: var(--accent3); }
+  .ticket-item.medium::before { background: var(--accent); }
+  .ticket-item.low::before { background: #6acc6a; }
+
+  .ticket-item:hover { background: rgba(255,255,255,0.06); transform: translateX(-4px); border-color: rgba(0,198,255,0.3); }
+
+  .ticket-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .ticket-id { font-size: 11px; color: var(--accent); font-weight: 700; }
+
+  .ticket-status { font-size: 10px; padding: 3px 10px; border-radius: 50px; font-weight: 700; text-transform: uppercase; }
+
+  .status-new { background: rgba(0,198,255,0.15); color: var(--accent); }
+  .status-processing { background: rgba(244,196,48,0.15); color: var(--accent3); }
+  .status-resolved { background: rgba(100,200,100,0.15); color: #6acc6a; }
+  .status-closed { background: rgba(150,150,150,0.15); color: #999; }
+
+  .ticket-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .ticket-meta { font-size: 11px; color: var(--text-muted); }
+
+  /* ===== REPORT SECTION ===== */
+  #report { background: var(--secondary); }
+
+  .report-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+
+  .report-card {
+    background: var(--surface); border: 1px solid var(--glass-border);
+    border-radius: 20px; padding: 32px 28px; text-align: center; cursor: pointer;
+    transition: all 0.4s; position: relative; overflow: hidden;
+  }
+
+  .report-card::before { content: ''; position: absolute; inset: 0; background: var(--card-gradient); opacity: 0; transition: opacity 0.4s; }
+  .report-card:hover::before { opacity: 1; }
+  .report-card:hover { transform: translateY(-8px); border-color: var(--card-color); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+
+  .report-card-icon { font-size: 48px; display: block; margin-bottom: 16px; position: relative; z-index: 1; transition: transform 0.3s; }
+  .report-card:hover .report-card-icon { transform: scale(1.1) rotate(-5deg); }
+  .report-card-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; position: relative; z-index: 1; }
+  .report-card-desc { font-size: 13px; color: var(--text-muted); position: relative; z-index: 1; line-height: 1.6; }
+
+  .report-card-btn {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 20px;
+    padding: 10px 22px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    border: 1px solid var(--card-color); color: var(--card-color); background: transparent;
+    cursor: pointer; font-family: var(--font-main); transition: all 0.3s;
+    position: relative; z-index: 1; text-decoration: none;
+  }
+
+  .report-card:hover .report-card-btn { background: var(--card-color); color: white; }
+
+  /* ===== COURSES ===== */
+  #courses { background: var(--primary); }
+
+  .courses-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; max-width: 1200px; margin: 0 auto; }
+
+  .course-card { background: var(--surface); border: 1px solid var(--glass-border); border-radius: 20px; overflow: hidden; transition: all 0.4s; position: relative; }
+
+  .course-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.4); border-color: rgba(0,198,255,0.3); }
+
+  .course-thumb { height: 160px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 60px; }
+  .course-thumb-bg { position: absolute; inset: 0; }
+
+  .course-badge { position: absolute; top: 14px; right: 14px; padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+
+  .badge-free { background: rgba(100,200,100,0.2); color: #6acc6a; border: 1px solid rgba(100,200,100,0.3); }
+  .badge-paid { background: rgba(244,196,48,0.2); color: var(--accent3); border: 1px solid rgba(244,196,48,0.3); }
+  .badge-new { background: rgba(0,198,255,0.2); color: var(--accent); border: 1px solid rgba(0,198,255,0.3); }
+
+  .course-body { padding: 22px; }
+  .course-level { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+  .course-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; line-height: 1.4; }
+  .course-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; }
+
+  .course-meta { display: flex; gap: 16px; font-size: 12px; color: var(--text-muted); margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--glass-border); }
+  .course-meta span { display: flex; align-items: center; gap: 5px; }
+
+  .course-footer { display: flex; align-items: center; justify-content: space-between; }
+  .course-price { font-size: 20px; font-weight: 900; color: var(--accent3); }
+  .course-price .old-price { font-size: 13px; color: var(--text-muted); text-decoration: line-through; font-weight: 400; margin-right: 6px; }
+
+  .btn-enroll {
+    background: linear-gradient(135deg, var(--accent), #0066ff); color: white;
+    padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    border: none; cursor: pointer; font-family: var(--font-main); transition: all 0.3s;
+  }
+
+  .btn-enroll:hover { transform: scale(1.05); box-shadow: 0 5px 20px rgba(0,198,255,0.3); }
+
+  .add-course-section {
+    max-width: 700px; margin: 50px auto 0;
+    background: var(--surface); border: 2px dashed rgba(0,198,255,0.3);
+    border-radius: 20px; padding: 40px; text-align: center; transition: all 0.3s;
+  }
+
+  .add-course-section:hover { border-color: var(--accent); background: rgba(0,198,255,0.03); }
+
+  /* ===== CONSULTATION ===== */
+  #consultation { background: var(--secondary); }
+
+  .consultation-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 50px; max-width: 1100px; margin: 0 auto; align-items: start; }
+
+  .consultation-feature {
+    display: flex; gap: 16px; margin-bottom: 28px; padding: 20px;
+    background: var(--surface); border: 1px solid var(--glass-border);
+    border-radius: 14px; transition: all 0.3s;
+  }
+
+  .consultation-feature:hover { border-color: var(--accent); transform: translateX(-5px); }
+
+  .cf-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .cf-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .cf-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  .consultation-form { background: var(--surface); border: 1px solid var(--glass-border); border-radius: 20px; padding: 36px; }
+  .consult-title { font-size: 20px; font-weight: 800; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+
+  .time-slots { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 8px; }
+
+  .time-slot {
+    padding: 8px; text-align: center; border: 1px solid var(--glass-border);
+    border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; color: var(--text-muted);
+  }
+
+  .time-slot:hover, .time-slot.selected { border-color: var(--accent); background: rgba(0,198,255,0.1); color: var(--accent); }
+  .time-slot.disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+    z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface); border: 1px solid var(--glass-border); border-radius: 24px;
+    max-width: 550px; width: 100%; overflow: hidden;
+    transform: scale(0.9) translateY(20px); transition: all 0.3s;
+  }
+
+  .modal-overlay.active .modal { transform: scale(1) translateY(0); }
+
+  .modal-header {
+    padding: 24px 28px; border-bottom: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: space-between; background: rgba(230,57,70,0.05);
+  }
+
+  .modal-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 8px; background: var(--glass);
+    border: 1px solid var(--glass-border); color: var(--text-muted); font-size: 16px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+  }
+
+  .modal-close:hover { background: rgba(230,57,70,0.2); color: var(--accent2); }
+  .modal-body { padding: 28px; }
+
+  .emergency-steps { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+
+  .emergency-step { display: flex; gap: 14px; align-items: flex-start; }
+
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), #c1121f);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; flex-shrink: 0;
+  }
+
+  .step-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .step-desc { font-size: 12px; color: var(--text-muted); }
+
+  /* ===== PARTNERS ===== */
+  #partners { background: var(--primary); border-top: 1px solid var(--glass-border); }
+
+  .partners-track-wrapper { overflow: hidden; position: relative; margin-top: 40px; }
+
+  .partners-track-wrapper::before, .partners-track-wrapper::after {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 150px; z-index: 2;
+  }
+
+  .partners-track-wrapper::before { right: 0; background: linear-gradient(to left, var(--primary), transparent); }
+  .partners-track-wrapper::after { left: 0; background: linear-gradient(to right, var(--primary), transparent); }
+
+  .partners-track { display: flex; gap: 30px; animation: scroll-track 25s linear infinite; width: max-content; }
+  .partners-track:hover { animation-play-state: paused; }
+
+  @keyframes scroll-track { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .partner-logo {
+    background: var(--surface); border: 1px solid var(--glass-border);
+    border-radius: 14px; padding: 18px 32px; display: flex; align-items: center;
+    gap: 12px; white-space: nowrap; transition: all 0.3s; flex-shrink: 0;
+  }
+
+  .partner-logo:hover { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-3px); }
+  .partner-icon { font-size: 28px; }
+  .partner-name { font-size: 15px; font-weight: 700; color: var(--text-muted); }
+
+  /* ===== FOOTER ===== */
+  footer { background: var(--primary); border-top: 1px solid var(--glass-border); padding: 60px 5% 30px; }
+
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 50px; max-width: 1200px; margin: 0 auto 50px; }
+
+  .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .footer-desc { font-size: 14px; color: var(--text-muted); line-height: 1.8; margin-bottom: 24px; }
+
+  .social-links { display: flex; gap: 10px; }
+
+  .social-link {
+    width: 38px; height: 38px; border-radius: 9px; background: var(--glass);
+    border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center;
+    font-size: 16px; transition: all 0.3s; cursor: pointer; text-decoration: none;
+  }
+
+  .social-link:hover { background: rgba(0,198,255,0.1); border-color: var(--accent); transform: translateY(-3px); }
+
+  .footer-col-title {
+    font-size: 14px; font-weight: 700; margin-bottom: 20px; color: var(--text);
+    position: relative; padding-bottom: 10px;
+  }
+
+  .footer-col-title::after { content: ''; position: absolute; bottom: 0; right: 0; width: 30px; height: 2px; background: var(--accent); border-radius: 2px; }
+
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  .footer-links a {
+    color: var(--text-muted); text-decoration: none; font-size: 13px; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .footer-links a::before { content: '←'; font-size: 12px; opacity: 0; transition: all 0.2s; }
+  .footer-links a:hover { color: var(--accent); transform: translateX(-4px); }
+  .footer-links a:hover::before { opacity: 1; }
+
+  .footer-bottom {
+    max-width: 1200px; margin: 0 auto; padding-top: 30px;
+    border-top: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+
+  .footer-copy { font-size: 13px; color: var(--text-muted); }
+  .footer-badges { display: flex; gap: 10px; }
+
+  .footer-badge { padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--glass); border: 1px solid var(--glass-border); color: var(--text-muted); }
+
+  /* ===== TOAST ===== */
+  .toast-container { position: fixed; bottom: 30px; left: 30px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; }
+
+  .toast {
+    background: var(--surface); border: 1px solid var(--glass-border); border-radius: 12px;
+    padding: 14px 20px; display: flex; align-items: center; gap: 12px;
+    font-size: 14px; font-weight: 600; box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    animation: slideInToast 0.4s ease; min-width: 280px; max-width: 400px;
+  }
+
+  @keyframes slideInToast { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+
+  .toast.success { border-color: rgba(100,200,100,0.4); }
+  .toast.error { border-color: rgba(230,57,70,0.4); }
+  .toast.info { border-color: rgba(0,198,255,0.4); }
+  .toast-icon { font-size: 20px; }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    z-index: 9999; transition: width 0.1s; box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* ===== MOBILE MENU ===== */
+  .mobile-menu {
+    position: fixed; top: 70px; right: 0; width: 100%;
+    background: rgba(10,15,30,0.98); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border); padding: 20px 5%;
+    z-index: 999; display: none; flex-direction: column; gap: 16px;
+  }
+
+  .mobile-menu.open { display: flex; }
+
+  .mobile-menu a { color: var(--text); text-decoration: none; font-size: 16px; font-weight: 600; padding: 10px 0; border-bottom: 1px solid var(--glass-border); }
+
+  /* ===== TRACK STATUS ===== */
+  .track-status-container { max-width: 600px; margin: 0 auto 40px; background: var(--surface); border: 1px solid var(--glass-border); border-radius: 16px; padding: 24px; }
+
+  .track-input-row { display: flex; gap: 10px; }
+  .track-input-row .form-control { flex: 1; }
+
+  .btn-track {
+    background: linear-gradient(135deg, var(--accent), #0066ff); color: white;
+    padding: 11px 22px; border-radius: 10px; font-weight: 700; font-size: 14px;
+    border: none; cursor: pointer; font-family: var(--font-main); white-space: nowrap; transition: all 0.3s;
+  }
+
+  .btn-track:hover { transform: scale(1.03); }
+
+  .ticket-status-result { margin-top: 20px; padding: 16px; background: rgba(0,198,255,0.06); border: 1px solid rgba(0,198,255,0.2); border-radius: 12px; display: none; }
+  .ticket-status-result.show { display: block; }
+
+  .status-timeline { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+
+  .timeline-item { display: flex; gap: 14px; align-items: center; }
+
+  .timeline-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .timeline-dot.done { background: #6acc6a; }
+  .timeline-dot.active { background: var(--accent); animation: blink 1.5s infinite; }
+  .timeline-dot.pending { background: var(--glass-border); }
+
+  .timeline-text { font-size: 13px; }
+  .timeline-text.done { color: #6acc6a; }
+  .timeline-text.active { color: var(--accent); font-weight: 600; }
+  .timeline-text.pending { color: var(--text-muted); }
+
+  /* ===== TICKET DETAIL MODAL ===== */
+  .ticket-detail-header {
+    display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px;
+    padding-bottom: 20px; border-bottom: 1px solid var(--glass-border);
+  }
+
+  .ticket-detail-id { font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+  .ticket-detail-title { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
+
+  .ticket-detail-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .ticket-meta-tag {
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border);
+  }
+
+  .ticket-detail-body {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 16px; margin-bottom: 20px;
+    font-size: 14px; line-height: 1.9; color: var(--text);
+  }
+
+  .ticket-detail-empty { color: var(--text-muted); font-style: italic; font-size: 13px; }
+
+  .replies-section { margin-bottom: 20px; }
+
+  .replies-title {
+    font-size: 14px; font-weight: 700; margin-bottom: 14px;
+    color: var(--text-muted); display: flex; align-items: center; gap: 8px;
+  }
+
+  .reply-bubble {
+    padding: 12px 16px; border-radius: 12px; margin-bottom: 10px;
+    font-size: 13px; line-height: 1.7;
+  }
+
+  .reply-bubble.admin {
+    background: rgba(0,198,255,0.08); border: 1px solid rgba(0,198,255,0.2);
+    border-radius: 12px 4px 12px 12px;
+  }
+
+  .reply-bubble.system {
+    background: rgba(244,196,48,0.05); border: 1px solid rgba(244,196,48,0.15);
+    border-radius: 8px;
+  }
+
+  .reply-meta {
+    font-size: 11px; color: var(--text-muted); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .reply-admin-badge {
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    color: var(--primary); padding: 1px 8px; border-radius: 4px;
+    font-size: 10px; font-weight: 900;
+  }
+
+  .admin-reply-form { border-top: 1px solid var(--glass-border); padding-top: 20px; }
+
+  .admin-reply-textarea {
+    width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+    border-radius: 10px; padding: 12px 14px; color: var(--text); font-size: 14px;
+    font-family: var(--font-main); outline: none; resize: vertical; min-height: 90px;
+    transition: border-color 0.3s; margin-bottom: 10px;
+  }
+
+  .admin-reply-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,198,255,0.1); }
+
+  .admin-reply-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  .btn-send-reply {
+    background: linear-gradient(135deg, var(--accent), #0066ff); color: white;
+    padding: 10px 22px; border-radius: 9px; font-weight: 700; font-size: 13px;
+    border: none; cursor: pointer; font-family: var(--font-main); transition: all 0.3s;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  .btn-send-reply:hover { transform: scale(1.04); box-shadow: 0 4px 20px rgba(0,198,255,0.3); }
+
+  .btn-change-status {
+    padding: 9px 14px; border-radius: 9px; font-weight: 700; font-size: 12px;
+    border: 1px solid var(--glass-border); color: var(--text-muted); background: var(--glass);
+    cursor: pointer; font-family: var(--font-main); transition: all 0.2s;
+  }
+
+  .btn-change-status:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* ===== INLINE EDIT ===== */
+  .inline-editable { cursor: pointer; border-radius: 6px; transition: background 0.2s; }
+  .inline-editable:hover { background: rgba(0,198,255,0.08); outline: 1px dashed rgba(0,198,255,0.4); }
+
+  .inline-edit-input {
+    background: rgba(0,198,255,0.08); border: 1px solid var(--accent);
+    border-radius: 6px; padding: 3px 8px; color: var(--text);
+    font-family: var(--font-main); font-weight: inherit; font-size: inherit;
+    outline: none; width: 100%; box-sizing: border-box;
+  }
+
+  .ticket-detail-header {
+    display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px;
+    padding-bottom: 20px; border-bottom: 1px solid var(--glass-border);
+  }
+
+  .ticket-detail-id { font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+  .ticket-detail-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+
+  .ticket-detail-meta { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .ticket-meta-tag {
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border);
+  }
+
+  .ticket-detail-body {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 16px; margin-bottom: 20px;
+    font-size: 14px; line-height: 1.8; color: var(--text);
+  }
+
+  .ticket-detail-empty { color: var(--text-muted); font-style: italic; font-size: 13px; }
+
+  .replies-section { margin-bottom: 20px; }
+
+  .replies-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+
+  .reply-bubble {
+    padding: 12px 16px; border-radius: 12px; margin-bottom: 10px; font-size: 13px; line-height: 1.7;
+  }
+
+  .reply-bubble.admin {
+    background: rgba(0,198,255,0.08); border: 1px solid rgba(0,198,255,0.2);
+    border-radius: 12px 12px 4px 12px;
+  }
+
+  .reply-bubble.system {
+    background: rgba(244,196,48,0.06); border: 1px solid rgba(244,196,48,0.15);
+  }
+
+  .reply-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+
+  .reply-admin-badge {
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    color: var(--primary); padding: 1px 8px; border-radius: 4px; font-size: 10px; font-weight: 900;
+  }
+
+  .admin-reply-form { display: flex; flex-direction: column; gap: 10px; }
+
+  .admin-reply-textarea {
+    width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
+    border-radius: 10px; padding: 12px 14px; color: var(--text); font-size: 14px;
+    font-family: var(--font-main); outline: none; resize: vertical; min-height: 90px;
+    transition: border-color 0.3s;
+  }
+
+  .admin-reply-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,198,255,0.1); }
+
+  .admin-reply-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn-send-reply {
+    background: linear-gradient(135deg, var(--accent), #0066ff); color: white;
+    padding: 10px 22px; border-radius: 9px; font-weight: 700; font-size: 13px;
+    border: none; cursor: pointer; font-family: var(--font-main); transition: all 0.3s;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  .btn-send-reply:hover { transform: scale(1.04); box-shadow: 0 4px 20px rgba(0,198,255,0.3); }
+
+  .btn-change-status {
+    padding: 10px 16px; border-radius: 9px; font-weight: 700; font-size: 12px;
+    border: 1px solid var(--glass-border); color: var(--text-muted); background: var(--glass);
+    cursor: pointer; font-family: var(--font-main); transition: all 0.2s;
+  }
+
+  .btn-change-status:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* ===== INLINE EDIT ===== */
+  .inline-editable {
+    cursor: pointer; border-radius: 6px; padding: 2px 6px;
+    transition: background 0.2s; position: relative;
+  }
+
+  .inline-editable:hover { background: rgba(0,198,255,0.1); }
+
+  .inline-editable::after {
+    content: '✏️';
+    font-size: 10px; position: absolute; top: -4px; left: -4px;
+    opacity: 0; transition: opacity 0.2s;
+  }
+
+  .inline-editable:hover::after { opacity: 1; }
+
+  .inline-edit-input {
+    background: rgba(0,198,255,0.08); border: 1px solid var(--accent);
+    border-radius: 6px; padding: 3px 8px; color: var(--text);
+    font-family: var(--font-main); font-weight: inherit; font-size: inherit;
+    outline: none; min-width: 80px;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1024px) {
+    .courses-grid { grid-template-columns: repeat(2,1fr); }
+    .report-grid { grid-template-columns: repeat(2,1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .tickets-container { grid-template-columns: 1fr; }
+    .consultation-grid { grid-template-columns: 1fr; }
+    .admin-panel-grid { grid-template-columns: repeat(2,1fr); }
+    .admin-table-header, .admin-table-row { grid-template-columns: 1fr 2fr 1fr 1fr 1.5fr; }
+    .admin-table-header > div:nth-child(6), .admin-table-row > div:nth-child(6) { display: none; }
+    .edit-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .courses-grid { grid-template-columns: 1fr; }
+    .report-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 16px; }
+    .stat-item { padding: 14px 20px; min-width: 100px; }
+    section { padding: 70px 5%; }
+    .time-slots { grid-template-columns: repeat(2,1fr); }
+    .admin-panel-grid { grid-template-columns: repeat(2,1fr); }
+    .admin-table-header, .admin-table-row { grid-template-columns: 1fr 2fr 1fr 1.5fr; }
+    .admin-table-header > div:nth-child(3), .admin-table-row > div:nth-child(3),
+    .admin-table-header > div:nth-child(5), .admin-table-row > div:nth-child(5),
+    .admin-table-header > div:nth-child(6), .admin-table-row > div:nth-child(6) { display: none; }
+    .edit-grid { grid-template-columns: 1fr; }
+    .auth-box { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo">🛡️</div>
+    <h1 class="auth-title">درع | حماية</h1>
+    <p class="auth-subtitle">منصة مكافحة الابتزاز الإلكتروني المعتمدة</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">إنشاء حساب</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-form active" id="loginForm">
+      <div class="auth-error" id="loginError">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+      <input type="text" class="auth-input" id="loginUsername" placeholder="اسم المستخدم">
+      <input type="password" class="auth-input" id="loginPassword" placeholder="كلمة المرور">
+      <button class="auth-btn auth-btn-primary" onclick="doLogin()">🔐 تسجيل الدخول</button>
+      <button class="auth-guest-btn" onclick="enterAsGuest()">👁️ متابعة كزائر (للإبلاغ فقط)</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-form" id="registerForm">
+      <div class="auth-error" id="registerError">هذا الاسم محجوز أو غير متاح</div>
+      <input type="text" class="auth-input" id="regUsername" placeholder="اسم المستخدم">
+      <input type="password" class="auth-input" id="regPassword" placeholder="كلمة المرور">
+      <input type="password" class="auth-input" id="regConfirm" placeholder="تأكيد كلمة المرور">
+      <button class="auth-btn auth-btn-primary" onclick="doRegister()">✅ إنشاء الحساب</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN BAR ===== -->
+<div id="adminBar">
+  <div class="admin-bar-left">
+    <span class="admin-badge">👑 أدمن</span>
+    <span style="font-size:13px;color:var(--text-muted);">مرحباً، <span id="adminUsername" style="color:var(--accent);">rolf</span></span>
+  </div>
+  <div class="admin-bar-right">
+    <button class="admin-bar-btn" onclick="scrollToAdmin()">📊 لوحة التحكم</button>
+    <button class="admin-bar-btn" onclick="toggleAdminPanel()">⚙️ إدارة المحتوى</button>
+    <button class="admin-bar-btn danger" onclick="doLogout()">🚪 تسجيل الخروج</button>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="logo-icon">🛡️</div>
+    <span class="logo-text">درع<span>|</span>حماية</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#tickets">البلاغات</a></li>
+    <li><a href="#report">أبلغ الآن</a></li>
+    <li><a href="#courses">الدورات</a></li>
+    <li><a href="#consultation">استشارات</a></li>
+    <li><a href="#partners">شركاؤنا</a></li>
+    <li><a href="#report" class="nav-cta">🚨 إبلاغ طارئ</a></li>
+  </ul>
+  <div class="hamburger" id="hamburgerBtn" onclick="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#tickets" onclick="closeMobileMenu()">🎫 نظام البلاغات</a>
+  <a href="#report" onclick="closeMobileMenu()">📣 أبلغ عن ابتزاز</a>
+  <a href="#courses" onclick="closeMobileMenu()">📚 الدورات التدريبية</a>
+  <a href="#consultation" onclick="closeMobileMenu()">💬 الاستشارات</a>
+  <a href="#partners" onclick="closeMobileMenu()">🤝 الجهات الداعمة</a>
+</div>
+
+<!-- ===== ADMIN PANEL ===== -->
+<div id="adminPanel">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div style="margin-bottom:32px;">
+      <span class="section-tag">لوحة التحكم</span>
+      <h2 style="font-size:28px;font-weight:900;margin-top:10px;">مرحباً <span id="adminWelcomeName" style="color:var(--accent);">rolf</span> 👑</h2>
+      <p style="color:var(--text-muted);font-size:14px;margin-top:6px;">تحكم كامل في جميع بلاغات المستخدمين وإعدادات المنصة</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="admin-panel-grid">
+      <div class="admin-stat-card">
+        <span class="admin-stat-icon">🎫</span>
+        <span class="admin-stat-num" id="adminTotalTickets">0</span>
+        <span class="admin-stat-label">إجمالي البلاغات</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-icon">⏳</span>
+        <span class="admin-stat-num" id="adminNewTickets">0</span>
+        <span class="admin-stat-label">بلاغات جديدة</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-icon">🔄</span>
+        <span class="admin-stat-num" id="adminProcessingTickets">0</span>
+        <span class="admin-stat-label">قيد المعالجة</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-icon">✅</span>
+        <span class="admin-stat-num" id="adminResolvedTickets">0</span>
+        <span class="admin-stat-label">تم الحل</span>
+      </div>
+    </div>
+
+    <!-- Tickets Table -->
+    <div class="admin-tickets-section">
+      <div class="admin-tickets-header">
+        <h3 class="admin-tickets-title">📋 جميع البلاغات</h3>
+        <div style="display:flex;gap:8px;">
+          <select id="adminFilterStatus" class="edit-input" style="padding:8px 12px;font-size:12px;" onchange="renderAdminTickets()">
+            <option value="">كل الحالات</option>
+            <option value="new">جديد</option>
+            <option value="processing">قيد المعالجة</option>
+            <option value="resolved">تم الحل</option>
+            <option value="closed">مغلق</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="admin-ticket-table">
+        <div class="admin-table-header">
+          <div>رقم التذكرة</div>
+          <div>عنوان البلاغ</div>
+          <div>النوع</div>
+          <div>الأولوية</div>
+          <div>الحالة</div>
+          <div>الإجراءات</div>
+        </div>
+        <div id="adminTicketRows"></div>
+      </div>
+    </div>
+
+    <!-- Edit Content Section -->
+    <div class="edit-section" style="margin-top:30px;">
+      <div class="edit-section-header">
+        ⚙️ تعديل إعدادات المنصة
+      </div>
+      <div class="edit-section-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+
+          <!-- Edit Courses Prices -->
+          <div>
+            <h4 style="font-size:15px;font-weight:800;margin-bottom:16px;color:var(--accent);">💰 تعديل أسعار الدورات</h4>
+            <div id="adminCoursePrices"></div>
+            <button class="edit-save-btn" onclick="saveCoursePrices()" style="margin-top:12px;">💾 حفظ الأسعار</button>
+          </div>
+
+          <!-- Edit Partners Contact -->
+          <div>
+            <h4 style="font-size:15px;font-weight:800;margin-bottom:16px;color:var(--accent);">📞 تعديل أرقام التواصل</h4>
+            <div class="form-group">
+              <label class="form-label" style="font-size:12px;">رقم الخط الساخن</label>
+              <input type="text" class="edit-input" id="editHotline" value="0555">
+                                                                              
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-size:12px;">البريد الإلكتروني</label>
+              <input type="text" class="edit-input" id="editEmail" value="support@dare3.sa">
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-size:12px;">اسم المنصة</label>
+              <input type="text" class="edit-input" id="editSiteName" value="درع | حماية">
+            </div>
+            <button class="edit-save-btn" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+          </div>
+        </div>
+
+        <!-- Add New Ticket (admin) -->
+        <div style="margin-top:24px;padding-top:24px;border-top:1px solid var(--glass-border);">
+          <h4 style="font-size:15px;font-weight:800;margin-bottom:16px;color:var(--accent);">➕ إضافة بلاغ يدوي</h4>
+          <div class="edit-grid">
+            <input type="text" class="edit-input" id="adminNewTitle" placeholder="عنوان البلاغ">
+            <select class="edit-input" id="adminNewType">
+              <option value="urgent">🔴 عاجل</option>
+              <option value="high">🟡 عالي</option>
+              <option value="medium">🔵 متوسط</option>
+              <option value="low">🟢 منخفض</option>
+            </select>
+            <select class="edit-input" id="adminNewStatus">
+              <option value="new">جديد</option>
+              <option value="processing">قيد المعالجة</option>
+              <option value="resolved">تم الحل</option>
+              <option value="closed">مغلق</option>
+            </select>
+          </div>
+          <button class="edit-save-btn" onclick="adminAddTicket()">➕ إضافة البلاغ</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-particles" id="heroParticles"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🛡️ منصة مكافحة الابتزاز الرقمي المعتمدة</div>
+    <h1 class="hero-title">
+      <span class="highlight">درعك الرقمي</span><br>
+      ضد <span class="highlight-red">الابتزاز الإلكتروني</span>
+    </h1>
+    <p class="hero-subtitle">
+      منصة متكاملة توفر الحماية والدعم القانوني والنفسي لضحايا الابتزاز الإلكتروني.
+      بلّغ، تتبّع، تعلّم، واحصل على مساعدة متخصصة.
+    </p>
+    <div class="hero-btns">
+      <a href="#report" class="btn-primary">🚨 أبلغ الآن</a>
+      <a href="#courses" class="btn-secondary">📚 تعلّم كيف تحمي نفسك</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-num" data-target="3842">0</span><span class="stat-label">بلاغ تم التعامل معه</span></div>
+      <div class="stat-item"><span class="stat-num" data-target="97">0</span><span class="stat-label">% معدل الحل الناجح</span></div>
+      <div class="stat-item"><span class="stat-num" data-target="150">0</span><span class="stat-label">خبير معتمد</span></div>
+      <div class="stat-item"><span class="stat-num" data-target="24">0</span><span class="stat-label">ساعة دعم يومي</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKETS SYSTEM -->
+<section id="tickets">
+  <div class="section-header reveal">
+    <span class="section-tag">نظام الحالات</span>
+    <h2 class="section-title">نظام تذاكر البلاغات</h2>
+    <p class="section-desc">تابع حالتك من رفع البلاغ حتى الإغلاق الكامل بشفافية تامة</p>
+  </div>
+
+  <div class="track-status-container reveal">
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;">🔍 تتبع حالة بلاغك</h3>
+    <div class="track-input-row">
+      <input type="text" class="form-control" id="trackInput" placeholder="أدخل رقم التذكرة (مثال: TKT-2024-001)">
+      <button class="btn-track" onclick="trackTicket()">تتبع</button>
+    </div>
+    <div class="ticket-status-result" id="trackResult">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-weight:700;font-size:15px;" id="trackTitle">عنوان البلاغ</span>
+        <span class="ticket-status status-processing" id="trackStatusBadge">قيد المعالجة</span>
+      </div>
+      <div class="status-timeline" id="trackTimeline"></div>
+    </div>
+  </div>
+
+  <div class="tickets-container">
+    <div class="ticket-panel reveal">
+      <div class="panel-header">
+        <div class="panel-header-icon" style="background:rgba(230,57,70,0.15);">🚨</div>
+        <span class="panel-title">رفع بلاغ جديد</span>
+      </div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label class="form-label">نوع الابتزاز</label>
+          <select class="form-control" id="ticketType">
+            <option value="">— اختر النوع —</option>
+            <option value="photo">ابتزاز بصور/مقاطع خاصة</option>
+            <option value="financial">ابتزاز مالي</option>
+            <option value="emotional">ابتزاز عاطفي</option>
+            <option value="threat">تهديد بالإيذاء</option>
+            <option value="hack">اختراق حسابات</option>
+            <option value="identity">انتحال شخصية</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">عنوان البلاغ</label>
+          <input type="text" class="form-control" id="ticketSubject" placeholder="وصف مختصر للحادثة">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تفاصيل الحادثة</label>
+          <textarea class="form-control" id="ticketDesc" rows="4" placeholder="اشرح ما حدث بتفصيل — كل المعلومات تُستخدم فقط لمعالجة بلاغك وتبقى سرية تماماً"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">درجة الإلحاح</label>
+          <div class="priority-badges">
+            <span class="priority-badge urgent active" onclick="setPriority(this,'urgent')">🔴 عاجل جداً</span>
+            <span class="priority-badge high" onclick="setPriority(this,'high')">🟡 عالي</span>
+            <span class="priority-badge medium" onclick="setPriority(this,'medium')">🔵 متوسط</span>
+            <span class="priority-badge low" onclick="setPriority(this,'low')">🟢 منخفض</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">الجنس</label>
+          <select class="form-control" id="ticketGender">
+            <option value="">— اختر —</option>
+            <option value="m">ذكر</option>
+            <option value="f">أنثى</option>
+            <option value="anon">أفضل عدم الإفصاح</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">إرفاق أدلة (اختياري)</label>
+          <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+            <span class="file-upload-icon">📎</span>
+            <p class="file-upload-text">اسحب الملفات هنا أو اضغط للتصفح<br><small style="font-size:11px;color:#666;">JPG, PNG, PDF, MP4 — حد أقصى 50MB</small></p>
+          </div>
+          <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileSelect(this)">
+          <div id="selectedFiles" style="margin-top:8px;font-size:12px;color:var(--accent);"></div>
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:var(--text-muted);">
+            <input type="checkbox" id="anonymousCheck" style="margin-top:3px;accent-color:var(--accent);">
+            تقديم البلاغ بصورة مجهولة
+          </label>
+        </div>
+        <button class="btn-submit" onclick="submitTicket()">🚨 رفع البلاغ الآن</button>
+      </div>
+    </div>
+
+    <div class="ticket-panel reveal" style="transition-delay:0.15s">
+      <div class="panel-header">
+        <div class="panel-header-icon" style="background:rgba(0,198,255,0.15);">📋</div>
+        <span class="panel-title">آخر البلاغات (مجهولة المصدر)</span>
+      </div>
+      <div class="panel-body">
+        <div class="ticket-list" id="ticketList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REPORT SECTION -->
+<section id="report">
+  <div class="section-header reveal">
+    <span class="section-tag">أبلغ عن ابتزاز</span>
+    <h2 class="section-title">اختر قناة الإبلاغ المناسبة</h2>
+    <p class="section-desc">نوفر قنوات متعددة لضمان وصول بلاغك للجهة المختصة بأسرع وقت</p>
+  </div>
+
+  <div class="report-grid">
+    <div class="report-card reveal" style="--card-color:#e63946;--card-gradient:linear-gradient(135deg,rgba(230,57,70,0.08),transparent);">
+      <span class="report-card-icon">🚨</span>
+      <h3 class="report-card-title">بلاغ عاجل</h3>
+      <p class="report-card-desc">للحالات التي تمثل خطراً فورياً أو تهديداً بالنشر خلال ساعات</p>
+      <a href="#tickets" class="report-card-btn" style="--card-color:#e63946;" onclick="scrollToTickets('urgent')">إبلاغ فوري</a>
+    </div>
+    <div class="report-card reveal" style="transition-delay:0.1s;--card-color:#00c6ff;--card-gradient:linear-gradient(135deg,rgba(0,198,255,0.08),transparent);">
+      <span class="report-card-icon">💻</span>
+      <h3 class="report-card-title">بلاغ إلكتروني</h3>
+      <p class="report-card-desc">قدّم بلاغاً رسمياً مع الأدلة والوثائق عبر المنصة الإلكترونية بشكل آمن</p>
+      <a href="#tickets" class="report-card-btn" style="--card-color:#00c6ff;">بلاغ إلكتروني</a>
+    </div>
+    <div class="report-card reveal" style="transition-delay:0.2s;--card-color:#f4c430;--card-gradient:linear-gradient(135deg,rgba(244,196,48,0.08),transparent);">
+      <span class="report-card-icon">📞</span>
+      <h3 class="report-card-title">اتصل بنا</h3>
+      <p class="report-card-desc">خط ساخن مفتوح 24/7 للإبلاغ الفوري والحصول على دعم نفسي وقانوني فورياً</p>
+      <a href="tel:0555" class="report-card-btn" style="--card-color:#f4c430;" id="hotlineBtn">0555</a>
+    </div>
+    <div class="report-card reveal" style="transition-delay:0.3s;--card-color:#6acc6a;--card-gradient:linear-gradient(135deg,rgba(106,204,106,0.08),transparent);">
+      <span class="report-card-icon">🤫</span>
+      <h3 class="report-card-title">بلاغ مجهول</h3>
+      <p class="report-card-desc">ابلغ دون الإفصاح عن هويتك — نحفظ سريتك ونتعامل مع بلاغك بنفس الجدية</p>
+      <a href="#tickets" class="report-card-btn" style="--card-color:#6acc6a;" onclick="setAnonymous()">إبلاغ مجهول</a>
+    </div>
+    <div class="report-card reveal" style="transition-delay:0.4s;--card-color:#a78bfa;--card-gradient:linear-gradient(135deg,rgba(167,139,250,0.08),transparent);">
+      <span class="report-card-icon">👮</span>
+      <h3 class="report-card-title">تحويل للجهات الأمنية</h3>
+      <p class="report-card-desc">ساعدك في رفع بلاغ رسمي لدى الأجهزة الأمنية المختصة وتوجيهك للإجراءات الصحيحة</p>
+      <button class="report-card-btn" style="--card-color:#a78bfa;" onclick="openEmergencyModal()">التواصل مع الأمن</button>
+    </div>
+    <div class="report-card reveal" style="transition-delay:0.5s;--card-color:#fb923c;--card-gradient:linear-gradient(135deg,rgba(251,146,60,0.08),transparent);">
+      <span class="report-card-icon">🧠</span>
+      <h3 class="report-card-title">دعم نفسي فوري</h3>
+      <p class="report-card-desc">فريق من المختصين النفسيين جاهز لمساعدتك على تجاوز الأزمة والتعامل معها بثقة</p>
+      <a href="#consultation" class="report-card-btn" style="--card-color:#fb923c;">احجز جلسة</a>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section id="courses">
+  <div class="section-header reveal">
+    <span class="section-tag">الدورات التدريبية</span>
+    <h2 class="section-title">تعلّم كيف تحمي نفسك</h2>
+    <p class="section-desc">دورات متخصصة تعلّمك مواجهة الابتزاز والحفاظ على أمانك الرقمي</p>
+  </div>
+
+  <div class="courses-grid" id="coursesGrid"></div>
+
+  <div class="add-course-section reveal">
+    <span style="font-size:48px;display:block;margin-bottom:16px;">➕</span>
+    <h3 style="font-size:18px;font-weight:700;margin-bottom:10px;">أضف دورة جديدة</h3>
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:24px;">هل أنت متخصص وتريد إضافة دورة تدريبية للمنصة؟</p>
+    <button class="btn-secondary" onclick="openAddCourseModal()" style="margin:0 auto;">📤 رفع دورة جديدة</button>
+  </div>
+</section>
+
+<!-- CONSULTATION -->
+<section id="consultation">
+  <div class="section-header reveal">
+    <span class="section-tag">استشارات متخصصة</span>
+    <h2 class="section-title">احصل على استشارة متخصصة</h2>
+    <p class="section-desc">فريق من المحامين والمختصين النفسيين وخبراء الأمن الرقمي في خدمتك</p>
+  </div>
+
+  <div class="consultation-grid">
+    <div class="consultation-info reveal">
+      <div class="consultation-feature">
+        <div class="cf-icon" style="background:rgba(230,57,70,0.15);">⚖️</div>
+        <div><h4 class="cf-title">استشارة قانونية</h4><p class="cf-desc">محامون متخصصون في جرائم المعلوماتية لمساعدتك في رفع القضايا واتخاذ الإجراءات القانونية الصحيحة</p></div>
+      </div>
+      <div class="consultation-feature">
+        <div class="cf-icon" style="background:rgba(0,198,255,0.15);">🧠</div>
+        <div><h4 class="cf-title">دعم نفسي</h4><p class="cf-desc">معالجون نفسيون معتمدون يساعدونك على التعامل مع الضغط النفسي والتعافي من آثار الابتزاز</p></div>
+      </div>
+      <div class="consultation-feature">
+        <div class="cf-icon" style="background:rgba(244,196,48,0.15);">🔒</div>
+        <div><h4 class="cf-title">خبير أمن رقمي</h4><p class="cf-desc">متخصصون في الأمن السيبراني لمساعدتك في تأمين حساباتك وحذف المحتوى الضار</p></div>
+      </div>
+      <div class="consultation-feature">
+        <div class="cf-icon" style="background:rgba(167,139,250,0.15);">🤝</div>
+        <div><h4 class="cf-title">وسيط اجتماعي</h4><p class="cf-desc">متخصصون اجتماعيون لمساعدتك في التعامل مع الأسرة والمحيط وإعادة التكيف الاجتماعي</p></div>
+      </div>
+    </div>
+
+    <div class="consultation-form reveal" style="transition-delay:0.2s">
+      <h3 class="consult-title">📅 احجز استشارتك</h3>
+      <div class="form-group">
+        <label class="form-label">نوع الاستشارة</label>
+        <select class="form-control" id="consultType">
+          <option value="">— اختر التخصص —</option>
+          <option value="legal">⚖️ قانونية</option>
+          <option value="psych">🧠 نفسية</option>
+          <option value="cyber">🔒 أمن رقمي</option>
+          <option value="social">🤝 اجتماعية</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">طريقة الاستشارة</label>
+        <select class="form-control" id="consultMethod">
+          <option value="video">📹 مكالمة مرئية</option>
+          <option value="voice">📞 مكالمة صوتية</option>
+          <option value="chat">💬 محادثة نصية</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">تاريخ الحجز</label>
+        <input type="date" class="form-control" id="consultDate" min="">
+      </div>
+      <div class="form-group">
+        <label class="form-label">الوقت المفضل</label>
+        <div class="time-slots" id="timeSlots">
+          <div class="time-slot selected" onclick="selectTime(this)">9:00 ص</div>
+          <div class="time-slot" onclick="selectTime(this)">10:00 ص</div>
+          <div class="time-slot" onclick="selectTime(this)">11:00 ص</div>
+          <div class="time-slot disabled">12:00 م</div>
+          <div class="time-slot" onclick="selectTime(this)">2:00 م</div>
+          <div class="time-slot" onclick="selectTime(this)">3:00 م</div>
+          <div class="time-slot" onclick="selectTime(this)">4:00 م</div>
+          <div class="time-slot disabled">5:00 م</div>
+          <div class="time-slot" onclick="selectTime(this)">7:00 م</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ملاحظات إضافية</label>
+        <textarea class="form-control" rows="3" id="consultNotes" placeholder="أي تفاصيل تود إضافتها لتحضير الاستشارة"></textarea>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding:12px 16px;background:rgba(0,198,255,0.06);border-radius:10px;border:1px solid rgba(0,198,255,0.15);">
+        <span style="font-size:13px;color:var(--text-muted);">سعر الاستشارة (30 دقيقة)</span>
+        <span style="font-size:20px;font-weight:900;color:var(--accent3);">49 ر.س</span>
+      </div>
+      <button class="btn-submit" onclick="bookConsultation()">📅 تأكيد الحجز</button>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section id="partners">
+  <div class="section-header reveal">
+    <span class="section-tag">الجهات الداعمة</span>
+    <h2 class="section-title">شركاؤنا وداعمونا</h2>
+    <p class="section-desc">نعمل بالتعاون مع أبرز الجهات الحكومية والمنظمات المتخصصة</p>
+  </div>
+  <div class="partners-track-wrapper reveal">
+    <div class="partners-track" id="partnersTrack"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:1100px;margin:50px auto 0;" class="reveal" id="partnersGrid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div class="logo-icon">🛡️</div>
+        <span class="logo-text" style="font-size:20px;">درع<span style="color:var(--accent);">|</span>حماية</span>
+      </div>
+      <p class="footer-desc">منصة متكاملة لمكافحة الابتزاز الإلكتروني وحماية الأفراد في الفضاء الرقمي.</p>
+      <div class="social-links">
+        <a class="social-link" title="تويتر">𝕏</a>
+        <a class="social-link" title="انستغرام">📸</a>
+        <a class="social-link" title="يوتيوب">▶️</a>
+        <a class="social-link" title="سناب شات">👻</a>
+        <a class="social-link" title="تيليغرام">✈️</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-col-title">الخدمات</h4>
+      <ul class="footer-links">
+        <li><a href="#tickets">رفع بلاغ</a></li>
+        <li><a href="#tickets">تتبع حالتك</a></li>
+        <li><a href="#courses">الدورات التدريبية</a></li>
+        <li><a href="#consultation">الاستشارات</a></li>
+        <li><a href="#">مركز المعرفة</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-col-title">المساعدة</h4>
+      <ul class="footer-links">
+        <li><a href="#">الأسئلة الشائعة</a></li>
+        <li><a href="#">سياسة الخصوصية</a></li>
+        <li><a href="#">شروط الاستخدام</a></li>
+        <li><a href="#">كيف تبلغ؟</a></li>
+        <li><a href="#">تواصل معنا</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-col-title">الطوارئ</h4>
+      <ul class="footer-links" style="gap:14px;">
+        <li style="color:var(--text-muted);font-size:13px;">📞 خط ساخن 24/7</li>
+        <li style="color:var(--accent);font-size:20px;font-weight:900;" id="footerHotline">0555</li>
+        <li style="color:var(--text-muted);font-size:13px;">📧 البريد الإلكتروني</li>
+        <li><a href="mailto:support@dare3.sa" id="footerEmail">support@dare3.sa</a></li>
+      </ul>
+      <div style="margin-top:20px;padding:14px;background:rgba(230,57,70,0.08);border:1px solid rgba(230,57,70,0.2);border-radius:10px;">
+        <p style="font-size:12px;color:var(--accent2);font-weight:700;margin-bottom:6px;">🚨 في الخطر الفوري</p>
+        <p style="font-size:12px;color:var(--text-muted);">اتصل بالشرطة: 911</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 درع للحماية الرقمية. جميع الحقوق محفوظة.</p>
+    <div class="footer-badges">
+      <span class="footer-badge">🔒 SSL آمن</span>
+      <span class="footer-badge">✅ معتمد رسمياً</span>
+      <span class="footer-badge">🇸🇦 مرخص سعودياً</span>
+    </div>
+  </div>
+</footer>
+
+<!-- TICKET DETAIL MODAL (Admin) -->
+<div class="modal-overlay" id="ticketDetailModal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-header">
+      <h3 class="modal-title" id="tdModalTitle">📋 تفاصيل البلاغ</h3>
+      <button class="modal-close" onclick="closeModal('ticketDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" style="max-height:75vh;overflow-y:auto;">
+      <div class="ticket-detail-header">
+        <div style="flex:1;">
+          <div class="ticket-detail-id" id="tdId">TKT-2024-000</div>
+          <div class="ticket-detail-title" id="tdTitle">عنوان البلاغ</div>
+          <div class="ticket-detail-meta">
+            <span class="ticket-meta-tag" id="tdType">النوع</span>
+            <span class="ticket-meta-tag" id="tdPriority">الأولوية</span>
+            <span class="ticket-meta-tag" id="tdDate">التاريخ</span>
+            <span class="ticket-status" id="tdStatus">الحالة</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom:8px;font-size:12px;font-weight:700;color:var(--text-muted);">📝 محتوى البلاغ</div>
+      <div class="ticket-detail-body" id="tdContent">
+        <span class="ticket-detail-empty">لا يوجد تفاصيل مكتوبة</span>
+      </div>
+      <div class="replies-section">
+        <div class="replies-title">💬 المحادثة <span id="tdRepliesCount" style="background:rgba(0,198,255,0.15);color:var(--accent);padding:2px 8px;border-radius:10px;font-size:11px;">0</span></div>
+        <div id="tdRepliesList"></div>
+      </div>
+      <div class="admin-reply-form">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--accent);">✍️ رد الأدمن</div>
+        <textarea class="admin-reply-textarea" id="adminReplyText" placeholder="اكتب ردك على هذا البلاغ..."></textarea>
+        <div class="admin-reply-actions">
+          <button class="btn-send-reply" onclick="sendAdminReply()">📤 إرسال الرد</button>
+          <select class="btn-change-status" id="tdStatusSelect" onchange="changeTicketStatusFromModal()">
+            <option value="">تغيير الحالة...</option>
+            <option value="new">🔵 جديد</option>
+            <option value="processing">🟡 قيد المعالجة</option>
+            <option value="resolved">🟢 تم الحل</option>
+            <option value="closed">⚫ مغلق</option>
+          </select>
+          <button class="btn-change-status" onclick="adminDeleteFromModal()" style="border-color:rgba(230,57,70,0.4);color:var(--accent2);">🗑️ حذف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMERGENCY MODAL -->
+<div class="modal-overlay" id="emergencyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">🚨 إجراءات الطوارئ</h3>
+      <button class="modal-close" onclick="closeModal('emergencyModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">إذا كنت في خطر فوري أو تتعرض لتهديد جدي، اتبع هذه الخطوات فوراً:</p>
+      <div class="emergency-steps">
+        <div class="emergency-step">
+          <div class="step-num">1</div>
+          <div><p class="step-title">لا تدفع ولا تستجب للمبتز</p><p class="step-desc">الاستجابة تزيد الأمر سوءاً وتشجعه على الاستمرار</p></div>
+        </div>
+        <div class="emergency-step">
+          <div class="step-num">2</div>
+          <div><p class="step-title">احفظ كل الأدلة</p><p class="step-desc">صوّر المحادثات والتهديدات قبل أي خطوة أخرى</p></div>
+        </div>
+        <div class="emergency-step">
+          <div class="step-num">3</div>
+          <div><p class="step-title">اتصل بالجهات المختصة</p><p class="step-desc">خط مكافحة الابتزاز: <span id="modalHotline">0555</span> | الشرطة: 911</p></div>
+        </div>
+        <div class="emergency-step">
+          <div class="step-num">4</div>
+          <div><p class="step-title">ابلغ عبر منصتنا فوراً</p><p class="step-desc">فريقنا يعمل 24/7 وسيتواصل معك خلال دقائق</p></div>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="closeModal('emergencyModal');document.getElementById('tickets').scrollIntoView({behavior:'smooth'})">
+        🚨 ارفع بلاغك الآن
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD COURSE MODAL -->
+<div class="modal-overlay" id="addCourseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">📤 إضافة دورة جديدة</h3>
+      <button class="modal-close" onclick="closeModal('addCourseModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">عنوان الدورة</label>
+        <input type="text" class="form-control" id="newCourseTitle" placeholder="عنوان الدورة التدريبية">
+      </div>
+      <div class="form-group">
+        <label class="form-label">وصف الدورة</label>
+        <textarea class="form-control" rows="3" id="newCourseDesc" placeholder="وصف مختصر عن محتوى الدورة"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label class="form-label">السعر (ر.س)</label>
+          <input type="number" class="form-control" id="newCoursePrice" placeholder="0 = مجاني">
+        </div>
+        <div class="form-group">
+          <label class="form-label">المستوى</label>
+          <select class="form-control" id="newCourseLevel">
+            <option value="🟢 مبتدئ">🟢 مبتدئ</option>
+            <option value="🟡 متوسط">🟡 متوسط</option>
+            <option value="🔴 متقدم">🔴 متقدم</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label class="form-label">المدة</label>
+          <input type="text" class="form-control" id="newCourseDuration" placeholder="مثال: 4 ساعات">
+        </div>
+        <div class="form-group">
+          <label class="form-label">عدد الدروس</label>
+          <input type="number" class="form-control" id="newCourseLessons" placeholder="مثال: 12">
+        </div>
+      </div>
+      <button class="btn-submit" onclick="addNewCourse()">➕ إضافة الدورة</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const ADMIN_USER = { username: 'rolf', password: '123456' };
+
+const PARTNERS = [
+  { name: 'وزارة الداخلية', icon: '🏛️' },
+  { name: 'هيئة الاتصالات', icon: '📡' },
+  { name: 'النيابة العامة', icon: '⚖️' },
+  { name: 'هيئة الأمن السيبراني', icon: '🛡️' },
+  { name: 'منصة أبشر', icon: '🇸🇦' },
+  { name: 'إدارة مكافحة الجرائم المعلوماتية', icon: '👮' },
+  { name: 'الأمم المتحدة', icon: '🌐' },
+  { name: 'منظمة العفو الدولية', icon: '🕊️' },
+  { name: 'مختبر المواطن', icon: '🔬' },
+  { name: 'الاتحاد السعودي للأمن السيبراني', icon: '💻' },
+];
+
+let COURSES_DATA = [
+  { id:'c1', icon:'🛡️', bg:'linear-gradient(135deg,#1a1a2e,#16213e)', badge:'badge-free', badgeLabel:'مجاني', level:'🟢 مبتدئ · أساسيات', title:'الحماية الرقمية الأساسية', desc:'تعلّم أساسيات أمانك الرقمي وكيف تحمي حساباتك ومعلوماتك الشخصية', duration:'3 ساعات', lessons:'12', rating:'4.9', price:100 },
+  { id:'c2', icon:'🔐', bg:'linear-gradient(135deg,#1e0a2e,#2d1b4e)', badge:'badge-new', badgeLabel:'جديد', level:'🟡 متوسط · أمان متقدم', title:'مواجهة الابتزاز الإلكتروني', desc:'كيف تتصرف عند تعرضك للابتزاز، ما تفعله وما تتجنبه، والخطوات القانونية', duration:'5 ساعات', lessons:'18', rating:'4.8', price:100 },
+  { id:'c3', icon:'⚖️', bg:'linear-gradient(135deg,#0a1628,#0d2137)', badge:'badge-paid', badgeLabel:'مميز', level:'🔴 متقدم · قانوني', title:'حقوقك القانونية في الفضاء الرقمي', desc:'دورة شاملة عن الأنظمة والقوانين السعودية المتعلقة بالجرائم الإلكترونية', duration:'7 ساعات', lessons:'24', rating:'4.9', price:100 },
+  { id:'c4', icon:'🧠', bg:'linear-gradient(135deg,#1a0a0a,#2d1515)', badge:'badge-new', badgeLabel:'جديد', level:'🟡 متوسط · نفسي', title:'الدعم النفسي لضحايا الابتزاز', desc:'كيف تتعافى نفسياً وتستعيد ثقتك بنفسك بعد التعرض للابتزاز', duration:'4 ساعات', lessons:'15', rating:'5.0', price:100 },
+  { id:'c5', icon:'👨‍👩‍👧', bg:'linear-gradient(135deg,#0a1a0a,#102810)', badge:'badge-free', badgeLabel:'مجاني', level:'🟢 مبتدئ · للأسر', title:'حماية الأبناء في الفضاء الرقمي', desc:'دليل للآباء لحماية أطفالهم من مخاطر الإنترنت والابتزاز الإلكتروني', duration:'2 ساعة', lessons:'8', rating:'4.7', price:100 },
+  { id:'c6', icon:'🌐', bg:'linear-gradient(135deg,#0f0a1e,#1a1030)', badge:'badge-paid', badgeLabel:'مميز', level:'🔴 متقدم · تقني', title:'الأمن السيبراني الشخصي', desc:'تقنيات متقدمة لحماية بياناتك وهويتك الرقمية من الاختراق والتجسس', duration:'10 ساعات', lessons:'32', rating:'4.9', price:100 },
+];
+
+let SAMPLE_TICKETS = [
+  { id:'TKT-2024-089', title:'ابتزاز بصور خاصة', type:'urgent', status:'processing', date:'منذ 2 ساعة', content:'أحد الأشخاص يهددني بنشر صور خاصة إذا لم أدفع له مبلغاً مالياً. تواصل معي عبر إنستغرام واسمه المستعار @blackhat99. لدي لقطات شاشة للمحادثات كاملة.', replies:[ {from:'system', text:'تم استلام بلاغك وسيتم مراجعته قريباً.', time:'منذ ساعة'} ] },
+  { id:'TKT-2024-088', title:'اختراق حساب واتساب', type:'high', status:'new', date:'منذ 4 ساعات', content:'تم اختراق حساب الواتساب الخاص بي وأُرسلت رسائل مسيئة لجهات الاتصال باسمي. لا أعرف كيف تمكنوا من الدخول.', replies:[] },
+  { id:'TKT-2024-087', title:'تهديد مالي متكرر', type:'urgent', status:'processing', date:'منذ 8 ساعات', content:'شخص يدّعي امتلاكه معلومات شخصية حساسة عني ويطلب 5000 ريال وإلا سينشرها على عائلتي وعملي.', replies:[ {from:'admin', text:'تم تعيين محقق لهذه القضية. لا تتواصل مع المبتز وتجاهل رسائله. سنتواصل معك خلال ساعتين.', time:'منذ 6 ساعات'} ] },
+  { id:'TKT-2024-086', title:'انتحال شخصية على إنستغرام', type:'medium', status:'resolved', date:'أمس', content:'شخص أنشأ حساباً باسمي وصوري على إنستغرام وأرسل رسائل مسيئة لأصدقائي.', replies:[ {from:'admin', text:'تم التنسيق مع إنستغرام لإيقاف الحساب المزيف. الحساب أُغلق الآن.', time:'أمس'}, {from:'system', text:'تم إغلاق الحالة بنجاح.', time:'أمس'} ] },
+  { id:'TKT-2024-085', title:'نشر معلومات خاصة على تيليغرام', type:'high', status:'processing', date:'أمس', content:'يوجد مجموعة تيليغرام تنشر معلوماتي الشخصية وصوري دون إذني.', replies:[] },
+  { id:'TKT-2024-084', title:'ابتزاز عاطفي ونشر شائعات', type:'low', status:'resolved', date:'2 أيام', content:'شخص سابق يهددني بنشر محادثات خاصة بيني وبينه.', replies:[ {from:'admin', text:'تم التعامل مع الحالة. ننصحك بحظر الشخص وتوثيق أي تواصل مستقبلي.', time:'يوم'} ] },
+  { id:'TKT-2024-083', title:'تسريب بيانات شخصية', type:'high', status:'closed', date:'3 أيام', content:'رقم هاتفي وعنواني ومعلوماتي البنكية انتشرت على مجموعات واتساب.', replies:[ {from:'admin', text:'تم رفع البلاغ للجهات المختصة. تواصل مع البنك فوراً لتغيير بياناتك.', time:'يومان'}, {from:'system', text:'تم إغلاق الحالة.', time:'يومان'} ] },
+];
+
+let currentOpenTicketId = null;
+
+const STATUS_LABELS = {
+  new: { label:'جديد', cls:'status-new' },
+  processing: { label:'قيد المعالجة', cls:'status-processing' },
+  resolved: { label:'تم الحل', cls:'status-resolved' },
+  closed: { label:'مغلق', cls:'status-closed' }
+};
+
+let selectedPriority = 'urgent';
+let selectedTime = '9:00 ص';
+let ticketCounter = 90;
+let isAdmin = false;
+let isLoggedIn = false;
+let currentUser = '';
+
+// ============================================================
+// AUTH
+// ============================================================
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (tab==='login' && i===0)||(tab==='register' && i===1)));
+  document.getElementById('loginForm').classList.toggle('active', tab==='login');
+  document.getElementById('registerForm').classList.toggle('active', tab==='register');
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUsername').value.trim();
+  const p = document.getElementById('loginPassword').value;
+  const err = document.getElementById('loginError');
+
+  if (!u || !p) { err.textContent='الرجاء ملء جميع الحقول'; err.classList.add('show'); return; }
+
+  if (u === ADMIN_USER.username && p === ADMIN_USER.password) {
+    isAdmin = true; isLoggedIn = true; currentUser = u;
+    hideAuthScreen();
+    enableAdmin();
+    showToast('success', `🎉 مرحباً ${u}! تم تسجيل الدخول كأدمن`);
+  } else {
+    // Normal user login (any username/password except admin reserved)
+    if (u.toLowerCase() === 'rolf') { err.textContent='هذا الاسم محجوز'; err.classList.add('show'); return; }
+    isAdmin = false; isLoggedIn = true; currentUser = u;
+    hideAuthScreen();
+    showToast('success', `✅ أهلاً ${u}! تم تسجيل الدخول`);
+  }
+  err.classList.remove('show');
+}
+
+function doRegister() {
+  const u = document.getElementById('regUsername').value.trim();
+  const p = document.getElementById('regPassword').value;
+  const c = document.getElementById('regConfirm').value;
+  const err = document.getElementById('registerError');
+
+  if (!u || !p || !c) { err.textContent='الرجاء ملء جميع الحقول'; err.classList.add('show'); return; }
+  if (u.toLowerCase() === 'rolf') { err.textContent='هذا الاسم محجوز'; err.classList.add('show'); return; }
+  if (p !== c) { err.textContent='كلمتا المرور غير متطابقتين'; err.classList.add('show'); return; }
+  if (p.length < 4) { err.textContent='كلمة المرور قصيرة جداً (4 أحرف على الأقل)'; err.classList.add('show'); return; }
+
+  isAdmin = false; isLoggedIn = true; currentUser = u;
+  hideAuthScreen();
+  showToast('success', `🎉 تم إنشاء الحساب بنجاح! مرحباً ${u}`);
+  err.classList.remove('show');
+}
+
+function enterAsGuest() {
+  isAdmin = false; isLoggedIn = false; currentUser = 'زائر';
+  hideAuthScreen();
+  showToast('info', '👁️ تصفح كزائر — يمكنك رفع البلاغات');
+}
+
+function hideAuthScreen() {
+  document.getElementById('authScreen').style.display = 'none';
+}
+
+function doLogout() {
+  isAdmin = false; isLoggedIn = false; currentUser = '';
+  document.getElementById('adminBar').classList.remove('visible');
+  document.getElementById('adminPanel').classList.remove('visible');
+  document.getElementById('navbar').classList.remove('with-admin');
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+}
+
+function enableAdmin() {
+  document.getElementById('adminBar').classList.add('visible');
+  document.getElementById('navbar').classList.add('with-admin');
+  document.getElementById('adminUsername').textContent = currentUser;
+  document.getElementById('adminWelcomeName').textContent = currentUser;
+  renderAdminTickets();
+  updateAdminStats();
+  renderAdminCoursePrices();
+  setTimeout(enableAdminInlineEdits, 300);
+}
+
+// ============================================================
+// ADMIN PANEL
+// ============================================================
+function scrollToAdmin() {
+  const ap = document.getElementById('adminPanel');
+  ap.classList.add('visible');
+  ap.scrollIntoView({ behavior: 'smooth' });
+}
+
+function toggleAdminPanel() {
+  const ap = document.getElementById('adminPanel');
+  ap.classList.toggle('visible');
+  if (ap.classList.contains('visible')) {
+    ap.scrollIntoView({ behavior: 'smooth' });
+    renderAdminTickets();
+    updateAdminStats();
+    renderAdminCoursePrices();
+  }
+}
+
+function updateAdminStats() {
+  document.getElementById('adminTotalTickets').textContent = SAMPLE_TICKETS.length;
+  document.getElementById('adminNewTickets').textContent = SAMPLE_TICKETS.filter(t=>t.status==='new').length;
+  document.getElementById('adminProcessingTickets').textContent = SAMPLE_TICKETS.filter(t=>t.status==='processing').length;
+  document.getElementById('adminResolvedTickets').textContent = SAMPLE_TICKETS.filter(t=>t.status==='resolved'||t.status==='closed').length;
+}
+
+function renderAdminTickets() {
+  const filter = document.getElementById('adminFilterStatus').value;
+  const filtered = filter ? SAMPLE_TICKETS.filter(t=>t.status===filter) : SAMPLE_TICKETS;
+  const container = document.getElementById('adminTicketRows');
+
+  container.innerHTML = filtered.map(t => `
+    <div class="admin-table-row" style="cursor:pointer;" onclick="openTicketDetail('${t.id}')">
+      <div style="font-size:11px;color:var(--accent);font-weight:700;">${t.id}</div>
+      <div style="font-size:13px;font-weight:600;">${t.title}${t.replies&&t.replies.length?` <span style="font-size:10px;background:rgba(0,198,255,0.15);color:var(--accent);padding:2px 7px;border-radius:8px;margin-right:4px;">${t.replies.length} رد</span>`:''}</div>
+      <div><span class="priority-badge ${t.type}" style="opacity:1;cursor:default;font-size:10px;padding:3px 8px;">${t.type==='urgent'?'عاجل':t.type==='high'?'عالي':t.type==='medium'?'متوسط':'منخفض'}</span></div>
+      <div style="font-size:12px;color:var(--text-muted);">${t.date}</div>
+      <div><span class="ticket-status ${STATUS_LABELS[t.status].cls}">${STATUS_LABELS[t.status].label}</span></div>
+      <div onclick="event.stopPropagation()">
+        <button class="admin-action-btn btn-view" onclick="openTicketDetail('${t.id}')">👁️ فتح</button>
+        <button class="admin-action-btn btn-resolve" onclick="adminResolveTicket('${t.id}')">✅</button>
+        <button class="admin-action-btn btn-delete" onclick="adminDeleteTicket('${t.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('') || '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">لا توجد بلاغات</div>';
+}
+
+function adminViewTicket(id) {
+  openTicketDetail(id);
+}
+
+function openTicketDetail(id) {
+  const t = SAMPLE_TICKETS.find(x=>x.id===id);
+  if (!t) return;
+  currentOpenTicketId = id;
+
+  const priorityLabels = { urgent:'🔴 عاجل', high:'🟡 عالي', medium:'🔵 متوسط', low:'🟢 منخفض' };
+  const typeLabels = { photo:'صور خاصة', financial:'مالي', emotional:'عاطفي', threat:'تهديد', hack:'اختراق', identity:'انتحال شخصية', other:'أخرى' };
+
+  document.getElementById('tdId').textContent = t.id;
+  document.getElementById('tdTitle').textContent = t.title;
+  document.getElementById('tdType').textContent = typeLabels[t.ticketType] || 'ابتزاز';
+  document.getElementById('tdPriority').textContent = priorityLabels[t.type] || t.type;
+  document.getElementById('tdDate').textContent = '⏰ ' + t.date;
+
+  const statusBadge = document.getElementById('tdStatus');
+  statusBadge.className = `ticket-status ${STATUS_LABELS[t.status].cls}`;
+  statusBadge.textContent = STATUS_LABELS[t.status].label;
+
+  const contentEl = document.getElementById('tdContent');
+  contentEl.innerHTML = t.content
+    ? `<span>${t.content}</span>`
+    : `<span class="ticket-detail-empty">لم يتم كتابة تفاصيل</span>`;
+
+  renderTicketReplies(t);
+  document.getElementById('adminReplyText').value = '';
+  document.getElementById('tdStatusSelect').value = '';
+  document.getElementById('ticketDetailModal').classList.add('active');
+}
+
+function renderTicketReplies(t) {
+  const replies = t.replies || [];
+  document.getElementById('tdRepliesCount').textContent = replies.length;
+  document.getElementById('tdRepliesList').innerHTML = replies.length === 0
+    ? `<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:16px 0;">لا توجد ردود بعد</div>`
+    : replies.map(r => `
+      <div class="reply-bubble ${r.from}">
+        <div class="reply-meta">
+          ${r.from === 'admin' ? `<span class="reply-admin-badge">👑 الأدمن</span>` : `<span>🤖 النظام</span>`}
+          <span>${r.time}</span>
+        </div>
+        <div>${r.text}</div>
+      </div>
+    `).join('');
+}
+
+function sendAdminReply() {
+  const text = document.getElementById('adminReplyText').value.trim();
+  if (!text) { showToast('error','⚠️ اكتب ردك أولاً'); return; }
+
+  const t = SAMPLE_TICKETS.find(x=>x.id===currentOpenTicketId);
+  if (!t) return;
+
+  if (!t.replies) t.replies = [];
+  t.replies.push({ from:'admin', text, time:'الآن' });
+
+  // Auto set to processing if was new
+  if (t.status === 'new') { t.status = 'processing'; }
+
+  renderTicketReplies(t);
+  renderAdminTickets();
+  renderTickets();
+  updateAdminStats();
+
+  document.getElementById('adminReplyText').value = '';
+  showToast('success', '✅ تم إرسال الرد بنجاح!');
+
+  // Refresh status badge in modal
+  const statusBadge = document.getElementById('tdStatus');
+  statusBadge.className = `ticket-status ${STATUS_LABELS[t.status].cls}`;
+  statusBadge.textContent = STATUS_LABELS[t.status].label;
+}
+
+function changeTicketStatusFromModal() {
+  const newStatus = document.getElementById('tdStatusSelect').value;
+  if (!newStatus) return;
+  const t = SAMPLE_TICKETS.find(x=>x.id===currentOpenTicketId);
+  if (!t) return;
+  t.status = newStatus;
+  if (!t.replies) t.replies = [];
+  const statusNames = { new:'جديد', processing:'قيد المعالجة', resolved:'تم الحل', closed:'مغلق' };
+  t.replies.push({ from:'system', text:`تم تغيير حالة البلاغ إلى: ${statusNames[newStatus]}`, time:'الآن' });
+  renderTicketReplies(t);
+  renderAdminTickets(); renderTickets(); updateAdminStats();
+  const statusBadge = document.getElementById('tdStatus');
+  statusBadge.className = `ticket-status ${STATUS_LABELS[t.status].cls}`;
+  statusBadge.textContent = STATUS_LABELS[t.status].label;
+  document.getElementById('tdStatusSelect').value = '';
+  showToast('success', `✅ تم تغيير الحالة إلى ${statusNames[newStatus]}`);
+}
+
+function adminDeleteFromModal() {
+  if (!currentOpenTicketId) return;
+  SAMPLE_TICKETS = SAMPLE_TICKETS.filter(t=>t.id!==currentOpenTicketId);
+  closeModal('ticketDetailModal');
+  renderAdminTickets(); renderTickets(); updateAdminStats();
+  showToast('info', `🗑️ تم حذف التذكرة ${currentOpenTicketId}`);
+  currentOpenTicketId = null;
+}
+
+// ============================================================
+// INLINE EDIT (Admin)
+// ============================================================
+function makeEditable(el, onSave) {
+  if (!isAdmin) return;
+  const original = el.textContent.trim();
+  const input = document.createElement('input');
+  input.className = 'inline-edit-input';
+  input.value = original;
+  input.style.fontSize = window.getComputedStyle(el).fontSize;
+  input.style.fontWeight = window.getComputedStyle(el).fontWeight;
+  el.innerHTML = '';
+  el.appendChild(input);
+  input.focus();
+  input.select();
+
+  const save = () => {
+    const val = input.value.trim() || original;
+    el.textContent = val;
+    el.classList.add('inline-editable');
+    el.onclick = () => makeEditable(el, onSave);
+    onSave(val);
+    showToast('success', '💾 تم الحفظ');
+  };
+
+  input.addEventListener('blur', save);
+  input.addEventListener('keydown', e => { if(e.key==='Enter') { e.preventDefault(); save(); } if(e.key==='Escape') { el.textContent=original; el.classList.add('inline-editable'); el.onclick=()=>makeEditable(el,onSave); } });
+}
+
+function initInlineEditing() {
+  // Hero title editable for admin
+  const heroTitle = document.querySelector('.hero-title');
+  if (heroTitle && isAdmin) {
+    heroTitle.classList.add('inline-editable');
+    heroTitle.title = 'اضغط لتعديل النص';
+  }
+}
+
+function enableAdminInlineEdits() {
+  // Make section titles editable
+  document.querySelectorAll('.section-title, .section-desc').forEach(el => {
+    el.classList.add('inline-editable');
+    el.addEventListener('click', function() {
+      if (!isAdmin) return;
+      makeEditable(this, val => {});
+    });
+  });
+}
+
+function adminResolveTicket(id) {
+  const t = SAMPLE_TICKETS.find(x=>x.id===id);
+  if (t) { t.status = t.status === 'resolved' ? 'processing' : 'resolved'; }
+  renderAdminTickets(); renderTickets(); updateAdminStats();
+  showToast('success', `✅ تم تحديث حالة التذكرة ${id}`);
+}
+
+function adminDeleteTicket(id) {
+  SAMPLE_TICKETS = SAMPLE_TICKETS.filter(t=>t.id!==id);
+  renderAdminTickets(); renderTickets(); updateAdminStats();
+  showToast('info', `🗑️ تم حذف التذكرة ${id}`);
+}
+
+function adminAddTicket() {
+  const title = document.getElementById('adminNewTitle').value.trim();
+  const type = document.getElementById('adminNewType').value;
+  const status = document.getElementById('adminNewStatus').value;
+  if (!title) { showToast('error','⚠️ أدخل عنوان البلاغ'); return; }
+
+  const id = `TKT-2024-${String(++ticketCounter).padStart(3,'0')}`;
+  SAMPLE_TICKETS.unshift({ id, title, type, status, date:'الآن', content:'', replies:[{from:'system', text:'تم إنشاء البلاغ يدوياً من قبل الأدمن.', time:'الآن'}] });
+  renderAdminTickets(); renderTickets(); updateAdminStats();
+  document.getElementById('adminNewTitle').value = '';
+  showToast('success', `✅ تمت إضافة البلاغ: ${id}`);
+}
+
+function renderAdminCoursePrices() {
+  const container = document.getElementById('adminCoursePrices');
+  container.innerHTML = COURSES_DATA.map(c => `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <span style="font-size:13px;flex:1;color:var(--text-muted);">${c.icon} ${c.title}</span>
+      <input type="number" class="edit-input" id="price_${c.id}" value="${c.price}" style="width:100px;padding:7px 10px;font-size:13px;">
+      <span style="font-size:12px;color:var(--text-muted);">ر.س</span>
+    </div>
+  `).join('');
+}
+
+function saveCoursePrices() {
+  COURSES_DATA.forEach(c => {
+    const el = document.getElementById(`price_${c.id}`);
+    if (el) c.price = parseInt(el.value) || 0;
+  });
+  renderCourses();
+  showToast('success', '💾 تم حفظ الأسعار بنجاح!');
+}
+
+function saveSettings() {
+  const hotline = document.getElementById('editHotline').value.trim();
+  const email = document.getElementById('editEmail').value.trim();
+
+  // Update all hotline references
+  document.getElementById('footerHotline').textContent = hotline;
+  document.getElementById('modalHotline').textContent = hotline;
+  document.getElementById('hotlineBtn').textContent = hotline;
+  document.getElementById('hotlineBtn').href = `tel:${hotline}`;
+
+  // Update email
+  const emailEl = document.getElementById('footerEmail');
+  if (emailEl) { emailEl.textContent = email; emailEl.href = `mailto:${email}`; }
+
+  showToast('success', '💾 تم حفظ الإعدادات بنجاح!');
+}
+
+// ============================================================
+// COURSES
+// ============================================================
+function renderCourses() {
+  const grid = document.getElementById('coursesGrid');
+  grid.innerHTML = COURSES_DATA.map((c,i) => `
+    <div class="course-card reveal visible" style="transition-delay:${i*0.1}s">
+      <div class="course-thumb">
+        <div class="course-thumb-bg" style="background:${c.bg};"></div>
+        <span style="position:relative;z-index:1;">${c.icon}</span>
+        <span class="course-badge ${c.badge}">${c.badgeLabel}</span>
+      </div>
+      <div class="course-body">
+        <div class="course-level">${c.level}</div>
+        <h3 class="course-title">${c.title}</h3>
+        <p class="course-desc">${c.desc}</p>
+        <div class="course-meta">
+          <span>⏱️ ${c.duration}</span>
+          <span>📖 ${c.lessons} درس</span>
+          <span>⭐ ${c.rating}</span>
+        </div>
+        <div class="course-footer">
+          <div class="course-price">${c.price === 0 ? 'مجاني' : c.price + ' ر.س'}</div>
+          <button class="btn-enroll" onclick="enrollCourse('${c.title}')">التسجيل</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function enrollCourse(name) {
+  showToast('success', `✅ تم التسجيل في "${name}" بنجاح!`);
+  setTimeout(() => showToast('info', '📧 سيصلك رابط الدورة على بريدك الإلكتروني'), 1500);
+}
+
+function openAddCourseModal() {
+  document.getElementById('addCourseModal').classList.add('active');
+}
+
+function addNewCourse() {
+  const title = document.getElementById('newCourseTitle').value.trim();
+  const desc = document.getElementById('newCourseDesc').value.trim();
+  const price = parseInt(document.getElementById('newCoursePrice').value) || 100;
+  const level = document.getElementById('newCourseLevel').value;
+  const duration = document.getElementById('newCourseDuration').value || '—';
+  const lessons = document.getElementById('newCourseLessons').value || '—';
+
+  if (!title) { showToast('error','⚠️ الرجاء كتابة عنوان الدورة'); return; }
+  if (!desc) { showToast('error','⚠️ الرجاء كتابة وصف الدورة'); return; }
+
+  const icons = ['🔐','🧩','🌐','💡','🔍','📱'];
+  const bgs = ['linear-gradient(135deg,#0a1628,#0d2137)','linear-gradient(135deg,#1a0a0a,#2d1515)','linear-gradient(135deg,#1e0a2e,#2d1b4e)'];
+
+  COURSES_DATA.push({
+    id: `c${Date.now()}`,
+    icon: icons[Math.floor(Math.random()*icons.length)],
+    bg: bgs[Math.floor(Math.random()*bgs.length)],
+    badge: price===0?'badge-free':'badge-new',
+    badgeLabel: price===0?'مجاني':'جديد',
+    level, title, desc, duration, lessons, rating:'جديد', price
+  });
+
+  renderCourses();
+  closeModal('addCourseModal');
+  showToast('success', `✅ تمت إضافة دورة "${title}" بنجاح!`);
+  ['newCourseTitle','newCourseDesc','newCoursePrice','newCourseDuration','newCourseLessons'].forEach(id => document.getElementById(id).value='');
+  if (isAdmin) { renderAdminCoursePrices(); }
+}
+
+// ============================================================
+// TICKETS
+// ============================================================
+function renderTickets() {
+  const list = document.getElementById('ticketList');
+  list.innerHTML = SAMPLE_TICKETS.map(t => `
+    <div class="ticket-item ${t.type}" onclick="viewTicket('${t.id}')">
+      <div class="ticket-top">
+        <span class="ticket-id">${t.id}</span>
+        <span class="ticket-status ${STATUS_LABELS[t.status].cls}">${STATUS_LABELS[t.status].label}</span>
+      </div>
+      <p class="ticket-title">${t.title}</p>
+      <p class="ticket-meta">⏰ ${t.date}</p>
+    </div>
+  `).join('');
+}
+
+function setPriority(el, priority) {
+  document.querySelectorAll('.priority-badge').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedPriority = priority;
+}
+
+function submitTicket() {
+  const type = document.getElementById('ticketType').value;
+  const subject = document.getElementById('ticketSubject').value.trim();
+  const desc = document.getElementById('ticketDesc').value.trim();
+
+  if (!type) { showToast('error','⚠️ الرجاء اختيار نوع الابتزاز'); return; }
+  if (!subject) { showToast('error','⚠️ الرجاء كتابة عنوان للبلاغ'); return; }
+  if (!desc) { showToast('error','⚠️ الرجاء كتابة تفاصيل الحادثة'); return; }
+
+  const newId = `TKT-2024-${String(++ticketCounter).padStart(3,'0')}`;
+  SAMPLE_TICKETS.unshift({ id:newId, title:subject, type:selectedPriority, status:'new', date:'الآن', content:desc, replies:[{from:'system', text:'تم استلام بلاغك وسيتم مراجعته قريباً.', time:'الآن'}] });
+  renderTickets();
+  if (isAdmin) { renderAdminTickets(); updateAdminStats(); }
+
+  document.getElementById('ticketType').value='';
+  document.getElementById('ticketSubject').value='';
+  document.getElementById('ticketDesc').value='';
+  document.getElementById('selectedFiles').textContent='';
+  document.getElementById('anonymousCheck').checked=false;
+
+  showToast('success', `✅ تم رفع البلاغ بنجاح! رقم تذكرتك: ${newId}`);
+  setTimeout(() => showToast('info','🔔 سيتواصل معك فريقنا خلال 30 دقيقة'), 2000);
+}
+
+function viewTicket(id) {
+  document.getElementById('trackInput').value = id;
+  trackTicket();
+  document.getElementById('tickets').scrollIntoView({ behavior:'smooth' });
+}
+
+function trackTicket() {
+  const val = document.getElementById('trackInput').value.trim().toUpperCase();
+  const result = document.getElementById('trackResult');
+  const t = SAMPLE_TICKETS.find(x=>x.id===val);
+
+  if (!t) { showToast('error','❌ رقم التذكرة غير موجود'); result.classList.remove('show'); return; }
+
+  document.getElementById('trackTitle').textContent = t.title;
+  const badge = document.getElementById('trackStatusBadge');
+  badge.className = `ticket-status ${STATUS_LABELS[t.status].cls}`;
+  badge.textContent = STATUS_LABELS[t.status].label;
+
+  const steps = [
+    { label:'استلام البلاغ', done:true },
+    { label:'مراجعة الأدلة', done:t.status!=='new' },
+    { label:'التحقيق والمعالجة', done:t.status==='resolved'||t.status==='closed', active:t.status==='processing' },
+    { label:'إغلاق الحالة', done:t.status==='closed' }
+  ];
+
+  document.getElementById('trackTimeline').innerHTML = steps.map(s => `
+    <div class="timeline-item">
+      <div class="timeline-dot ${s.done?'done':s.active?'active':'pending'}"></div>
+      <span class="timeline-text ${s.done?'done':s.active?'active':'pending'}">${s.label}</span>
+    </div>
+  `).join('');
+
+  result.classList.add('show');
+}
+
+// ============================================================
+// PARTNERS
+// ============================================================
+function renderPartners() {
+  const track = document.getElementById('partnersTrack');
+  const doubled = [...PARTNERS,...PARTNERS];
+  track.innerHTML = doubled.map(p => `
+    <div class="partner-logo"><span class="partner-icon">${p.icon}</span><span class="partner-name">${p.name}</span></div>
+  `).join('');
+
+  const grid = document.getElementById('partnersGrid');
+  grid.innerHTML = PARTNERS.map(p => `
+    <div style="background:var(--surface);border:1px solid var(--glass-border);border-radius:16px;padding:24px 20px;text-align:center;transition:all 0.3s;cursor:default;"
+      onmouseenter="this.style.borderColor='var(--accent)';this.style.transform='translateY(-4px)'"
+      onmouseleave="this.style.borderColor='var(--glass-border)';this.style.transform=''">
+      <div style="font-size:36px;margin-bottom:10px;">${p.icon}</div>
+      <p style="font-size:14px;font-weight:700;">${p.name}</p>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// CONSULTATION
+// ============================================================
+function selectTime(el) {
+  if (el.classList.contains('disabled')) return;
+  document.querySelectorAll('.time-slot').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTime = el.textContent;
+}
+
+function setMinDate() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('consultDate').min = today;
+  document.getElementById('consultDate').value = today;
+}
+
+function bookConsultation() {
+  const type = document.getElementById('consultType').value;
+  const date = document.getElementById('consultDate').value;
+  if (!type) { showToast('error','⚠️ الرجاء اختيار نوع الاستشارة'); return; }
+  if (!date) { showToast('error','⚠️ الرجاء اختيار تاريخ الحجز'); return; }
+  const labels = { legal:'قانونية', psych:'نفسية', cyber:'أمن رقمي', social:'اجتماعية' };
+  showToast('success', `✅ تم حجز استشارة ${labels[type]} بتاريخ ${date} الساعة ${selectedTime}`);
+  setTimeout(() => showToast('info','📱 ستصلك رسالة تأكيد على هاتفك قريباً'), 2000);
+}
+
+// ============================================================
+// MISC
+// ============================================================
+function setAnonymous() {
+  document.getElementById('anonymousCheck').checked = true;
+  document.getElementById('tickets').scrollIntoView({ behavior:'smooth' });
+}
+
+function scrollToTickets(priority) {
+  document.getElementById('tickets').scrollIntoView({ behavior:'smooth' });
+  const badge = document.querySelector(`.priority-badge.${priority}`);
+  if (badge) setPriority(badge, priority);
+}
+
+function handleFileSelect(input) {
+  const names = Array.from(input.files).map(f=>f.name).join(', ');
+  document.getElementById('selectedFiles').textContent = names ? `📎 ${names}` : '';
+}
+
+function openEmergencyModal() { document.getElementById('emergencyModal').classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+});
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(type, message) {
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="toast-icon">${icons[type]}</span><span>${message}</span>`;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity='0'; toast.style.transform='translateX(-30px)'; toast.style.transition='all 0.3s';
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
+
+// ============================================================
+// NAVBAR
+// ============================================================
+function handleScroll() {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+}
+
+function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('open'); }
+function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+// ============================================================
+// PROGRESS BAR
+// ============================================================
+function initProgressBar() {
+  window.addEventListener('scroll', () => {
+    const progress = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+    document.getElementById('progressBar').style.width = `${progress}%`;
+  });
+}
+
+// ============================================================
+// SCROLL ANIMATIONS
+// ============================================================
+function initScrollAnimations() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// ============================================================
+// COUNTER ANIMATION
+// ============================================================
+function initCounters() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { animateCounter(e.target); observer.unobserve(e.target); } });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('[data-target]').forEach(c => observer.observe(c));
+}
+
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target);
+  const step = target / (2000 / 16);
+  let current = 0;
+  const update = () => {
+    current += step;
+    if (current >= target) { el.textContent = target.toLocaleString('ar-SA'); }
+    else { el.textContent = Math.floor(current).toLocaleString('ar-SA'); requestAnimationFrame(update); }
+  };
+  requestAnimationFrame(update);
+}
+
+// ============================================================
+// PARTICLES
+// ============================================================
+function initParticles() {
+  const container = document.getElementById('heroParticles');
+  for (let i=0; i<20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `left:${Math.random()*100}%;--dur:${6+Math.random()*8}s;--delay:${Math.random()*8}s;width:${2+Math.random()*4}px;height:${2+Math.random()*4}px;background:${Math.random()>.5?'var(--accent)':'rgba(230,57,70,0.6)'};border-radius:50%;`;
+    container.appendChild(p);
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  initParticles();
+  renderTickets();
+  renderCourses();
+  renderPartners();
+  initScrollAnimations();
+  initProgressBar();
+  initCounters();
+  setMinDate();
+  window.addEventListener('scroll', handleScroll);
+
+  // Enter key support for login
+  document.getElementById('loginPassword').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+  document.getElementById('loginUsername').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+  document.getElementById('regConfirm').addEventListener('keydown', e => { if(e.key==='Enter') doRegister(); });
+});
+</script>
+</body>
+</html>
